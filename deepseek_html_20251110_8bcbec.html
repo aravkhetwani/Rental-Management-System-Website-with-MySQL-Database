@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Final Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        button { padding: 10px 15px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+        .test-btn { background: #007bff; color: white; }
+        .success-btn { background: #28a745; color: white; }
+        .danger-btn { background: #dc3545; color: white; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        .loading { color: #6c757d; }
+    </style>
+</head>
+<body>
+    <h1>🔧 API Debug Tests</h1>
+    
+    <div>
+        <button class="test-btn" onclick="testBackend()">1. Test Backend</button>
+        <button class="test-btn" onclick="testAuth()">2. Test Auth Routes</button>
+        <button class="test-btn" onclick="testDatabase()">3. Test Database</button>
+        <button class="success-btn" onclick="testLogin()">4. Test Login</button>
+        <button class="test-btn" onclick="debugUsers()">5. Debug Users</button>
+    </div>
+    
+    <div id="result" style="margin-top: 20px;"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        async function testBackend() {
+            showResult('Testing backend connection...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/test`);
+                const data = await response.json();
+                showResult('✅ Backend Working:', data, 'success');
+            } catch (error) {
+                showResult('❌ Backend Failed:', error, 'error');
+            }
+        }
+
+        async function testAuth() {
+            showResult('Testing auth routes...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/auth/test`);
+                const data = await response.json();
+                showResult('✅ Auth Routes Working:', data, 'success');
+            } catch (error) {
+                showResult('❌ Auth Routes Failed:', error, 'error');
+            }
+        }
+
+        async function testDatabase() {
+            showResult('Testing database connection...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/auth/test-db`);
+                const data = await response.json();
+                showResult('✅ Database Test:', data, 'success');
+            } catch (error) {
+                showResult('❌ Database Test Failed:', error, 'error');
+            }
+        }
+
+        async function testLogin() {
+            showResult('Testing login with arun.sharma@example.com...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'arun.sharma@example.com',
+                        password: 'anything'
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('✅ LOGIN SUCCESS:', data, 'success');
+                } else {
+                    showResult('❌ LOGIN FAILED:', data, 'error');
+                }
+            } catch (error) {
+                showResult('💥 LOGIN ERROR:', error, 'error');
+            }
+        }
+
+        async function debugUsers() {
+            showResult('Fetching user list for debugging...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/auth/debug-users`);
+                const data = await response.json();
+                showResult('📊 Available Users:', data, 'success');
+            } catch (error) {
+                showResult('❌ Failed to fetch users:', error, 'error');
+            }
+        }
+
+        function showResult(title, data, className = '') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <div class="${className}">
+                    <h3>${title}</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+        }
+
+        // Auto-run basic tests
+        setTimeout(testBackend, 500);
+    </script>
+</body>
+</html>
